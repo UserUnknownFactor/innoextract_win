@@ -41,6 +41,7 @@ struct component_entry;
 struct data_entry;
 struct delete_entry;
 struct directory_entry;
+struct issig_key_entry;
 struct file_entry;
 struct icon_entry;
 struct ini_entry;
@@ -51,20 +52,6 @@ struct registry_entry;
 struct run_entry;
 struct task_entry;
 struct type_entry;
-
-#pragma pack(push, 1)
-struct encryption_header {
-    boost::uint8_t encryption_use; // 0=none, 1=files, 2=full
-    boost::uint8_t kdf_salt[16];
-    boost::int32_t kdf_iterations;
-    struct {
-        boost::int64_t random_xor_start_offset;
-        boost::int32_t random_xor_first_slice;
-        boost::int32_t remaining_random[3];
-    } base_nonce;
-    boost::int32_t password_test;
-};
-#pragma pack(pop)
 
 /*!
  * Class used to hold and load the various \ref setup headers.
@@ -81,6 +68,7 @@ struct info {
 		DeleteEntries,
 		UninstallDeleteEntries,
 		Directories,
+		ISSigs,
 		Files,
 		Icons,
 		IniEntries,
@@ -110,6 +98,7 @@ struct info {
 	std::vector<delete_entry>     delete_entries;           //! \c DeleteEntries
 	std::vector<delete_entry>     uninstall_delete_entries; //! \c UninstallDeleteEntries
 	std::vector<directory_entry>  directories;              //! \c Directories
+	std::vector<issig_key_entry>  issig_keys;               //! \c ISSigKeys
 	std::vector<file_entry>       files;                    //! \c Files
 	std::vector<icon_entry>       icons;                    //! \c Icons
 	std::vector<ini_entry>        ini_entries;              //! \c IniEntries
@@ -121,12 +110,12 @@ struct info {
 	std::vector<run_entry>        uninstall_run_entries;    //! \c UninstallRunEntries
 	std::vector<task_entry>       tasks;                    //! \c Tasks
 	std::vector<type_entry>       types;                    //! \c Types
-	std::vector<issig_key_entry> issig_keys;                    //! \c ISSigKeys
 	
 	//! Images displayed in the installer UI.
 	//! Loading enabled by \c WizardImages
 	std::vector<std::string> wizard_images;
 	std::vector<std::string> wizard_images_small;
+	std::vector<std::string> wizard_images_back;
 	
 	//! Contents of the helper DLL used to decompress setup data in some versions.
 	//! Loading enabled by \c DecompressorDll
@@ -147,7 +136,7 @@ struct info {
 	 * \param force_codepage Windows codepage to use for strings in ANSI installers.
 	 */
 	void load(std::istream & is, entry_types entries, util::codepage_id force_codepage = 0,
-          boost::uint32_t loader_revision = 1);
+	          boost::uint32_t loader_revision = 1);
 	
 	std::string get_key(const std::string & password);
 	
